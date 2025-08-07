@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerState" load_steps=2 format=3 uid="uid://bfaeik47824md"]
+
+[ext_resource type="Script" uid="uid://052vwxs1ercf" path="res://scripts/Resources/PlayerState.gd" id="1_43xac"]
+
+[resource]
+script = ExtResource("1_43xac")
+id = 0
+health = 100
+max_health = 100
+stamina = 10.0
+max_stamina = 10.0
+position = 1
+current_base = 0
+base_damage = 10
+is_finta_active_this_turn = false
+is_pressure_bonus_active_this_turn = false
+is_punish_bonus_active_this_turn = false
+metadata/_custom_type_script = "uid://052vwxs1ercf"

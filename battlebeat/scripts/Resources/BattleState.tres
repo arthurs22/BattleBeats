@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BattleState" load_steps=2 format=3 uid="uid://br1n6vm254llb"]
+
+[ext_resource type="Script" uid="uid://bjxn0joabhxx8" path="res://scripts/Resources/BattleState.gd" id="1_al2ak"]
+
+[resource]
+script = ExtResource("1_al2ak")
+advantage_level = 0.0
+grid_size = 7
+turn_count = 0
+metadata/_custom_type_script = "uid://bjxn0joabhxx8"

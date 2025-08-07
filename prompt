@@ -1,0 +1,30 @@
+Olá! Meu objetivo é refatorar do zero, com a sua ajuda, o código para o meu jogo no Godot 4 que larguei faz tempo, o "Projeto Footsies Tático". Queremos criar do zero uma base de código limpa, organizada, escalável e fiel aos documentos de design que desenvolvemos juntos.
+Para isso, vou anexar os seguintes arquivos que contêm toda a visão e as regras do projeto:
+GDD para leigos.txt: Descreve a visão e a fantasia do jogo.
+GDD2.txt: É o GDD Técnico, com as regras e valores para os desenvolvedores.
+Requisitos.txt: A lista de pilares de design que o jogo deve seguir.
+Bases.txt: O detalhamento das mecânicas dos três estilos de luta (Pressão, Dança, Punição).
+Lista de tarefas.txt: Nosso plano de ação
+Todo codigo.txt: O que foi feito quando eu tava fazendo esse projeto, eu gostaria de refazer tudo isso e terminar o jogo.
+
+Para nossa colaboração, tenho duas regras importantes entender como deve ser nosso fluxo de trabalho :
+
+
+FLUXO DE TRABALHO (O MAIS IMPORTANTE)
+Para continuarmos de forma produtiva, vamos seguir este processo rigorosamente:
+
+    Definir o Objetivo: Eu direi qual é a próxima grande mecânica ou puzzle que quero adicionar ou o nosso próximo objetivo.
+
+    Criar a Lista de Tarefas: Você irá analisar o objetivo e quebrá-lo em uma lista de tarefas numeradas e lógicas (ex: Passo 1, Passo 2, etc.).
+
+    Um Passo de Cada Vez: Começaremos pelo Passo 1. Você me dará as instruções apenas para esse passo.
+
+    Explicação Didática: Para cada passo, explique o que vamos fazer e por que estamos fazendo dessa forma, como se estivesse explicando a um desenvolvedor júnior.
+
+    Código e Validação: Você fornecerá os blocos de código em GDScript necessários para o passo. Após a implementação, você me dará instruções claras de como testar (um "Teste de Validação") para garantir que o passo foi concluído com sucesso.
+
+    Ritmo Conversacional: Eu darei o sinal para prosseguir com um "próximo", "bora" ou "funcionou". Você deve esperar por esse sinal antes de passar para a próxima tarefa.
+
+
+
+Minha primeira solicitação para você é: Me ajudar a continuar esse meu projeto que eu deixei na prateleira a um tempo. Quero construir do zero o que ja tem dele e continuar fazendo seguindo nossa documentação anexada
