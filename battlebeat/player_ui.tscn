@@ -1,0 +1,70 @@
+[gd_scene load_steps=2 format=3 uid="uid://d4d0w6wv2mlvk"]
+
+[ext_resource type="Script" uid="uid://b0lpvaqf4g4ja" path="res://scripts/UI/player_ui.gd" id="1_lwipk"]
+
+[node name="PlayerUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lwipk")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="HealthTextLabel" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Vida:"
+
+[node name="HealthValueLabel" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="StaminaTextLabel" type="Label" parent="VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+text = "Stamina:"
+
+[node name="StaminaValueLabel" type="Label" parent="VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="AttackButton" type="Button" parent="VBoxContainer/HBoxContainer3"]
+layout_mode = 2
+text = "Atacar"
+
+[node name="Defender" type="Button" parent="VBoxContainer/HBoxContainer3"]
+layout_mode = 2
+text = "Defender"
+
+[node name="MoverEsquerda" type="Button" parent="VBoxContainer/HBoxContainer3"]
+layout_mode = 2
+text = "M Esquerda"
+
+[node name="MoverDireita" type="Button" parent="VBoxContainer/HBoxContainer3"]
+layout_mode = 2
+text = "M Direita"
+
+[node name="SelectedActionsLabel" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "Ações: [ ] [ ] [ ]\""
+
+[node name="ConfirmButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+text = "Confirmar Turno"
+
+[connection signal="pressed" from="VBoxContainer/HBoxContainer3/AttackButton" to="." method="_on_attack_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer3/Defender" to="." method="_on_defend_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer3/MoverEsquerda" to="." method="_on_move_left_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer3/MoverDireita" to="." method="_on_move_right_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/ConfirmButton" to="." method="_on_confirm_button_pressed"]

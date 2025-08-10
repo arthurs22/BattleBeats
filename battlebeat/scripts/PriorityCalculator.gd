@@ -11,14 +11,13 @@ const Action = preload("res://scripts/Resources/Action.gd")
 
 # A única função pública. Recebe todo o contexto necessário.
 # Por enquanto, algumas partes estão simplificadas. Vamos completá-las depois.
-func calculate(action: Action, player_base: Constants.Base, opponent_base: Constants.Base, advantage_level: float) -> int:
-	var base_hierarchy_bonus = _get_base_hierarchy_bonus(player_base, opponent_base)
+func calculate(action: Action, player_state: PlayerState, opponent_base: Constants.Base, advantage: float, strategy: BaseStrategy) -> int:
+	var base_hierarchy_bonus = _get_base_hierarchy_bonus(player_state.current_base, opponent_base)
+	var specific_base_bonus = strategy.get_priority_bonus(action, player_state)
 	var action_priority = _get_base_action_priority(action)
-	var advantage_priority_bonus = roundi(advantage_level * 4.0) # Conforme GDD
+	var advantage_priority_bonus = roundi(advantage * 4.0)
 	
-	# Somamos todos os bônus para obter a prioridade final.
-	# Mais bônus (das Bases específicas) serão adicionados aqui no futuro.
-	return base_hierarchy_bonus + action_priority + advantage_priority_bonus
+	return base_hierarchy_bonus + specific_base_bonus + action_priority + advantage_priority_bonus
 
 # --- Funções Auxiliares Privadas (só são chamadas por esta classe) ---
 

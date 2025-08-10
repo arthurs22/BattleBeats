@@ -23,3 +23,6 @@ func _init(p_action_type: ActionType = ActionType.ATTACK):
 	# "p_action_type" é o parâmetro que recebemos (o tipo de ação que queremos).
 	# O "= ActionType.ATTACK" define um valor padrão caso nenhum seja fornecido.
 	type = p_action_type
+	
+	
+	
