@@ -6,14 +6,22 @@ const Action = preload("res://scripts/Resources/Action.gd")
 const TurnResolver = preload("res://scripts/TurnResolver.gd")
 const PlayerUI = preload("res://player_ui.tscn") # Carregamos a cena da UI
 
+
+
 # --- Variáveis de Estado ---
 var battle_state: BattleState
 var turn_resolver: TurnResolver
 
-# --- Referências aos Nós da Cena ---
-@onready var player1_node = $"/root/BattleScene/Player1"
-@onready var player2_node = $"/root/BattleScene/Player2"
-@onready var hud_layer = $"/root/BattleScene/HUD"
+@export var hud_layer: CanvasLayer
+@export var world_node: Node2D
+
+@export var player_scene: PackedScene
+var player1_node: Node2D 
+var player2_node: Node2D
+
+
+
+
 @onready var advantage_bar = hud_layer.find_child("AdvantageBar")
 
 # --- Variáveis para o fluxo do turno ---
@@ -22,7 +30,30 @@ var player2_ui: Control
 var p1_submission: TurnSubmission = null
 var p2_submission: TurnSubmission = null
 
+
+
 func _ready():
+	# Validação dos nós essenciais
+	if not world_node:
+		push_error("Nó 'World' não encontrado como irmão do BattleManager!")
+		return
+	if not hud_layer:
+		push_error("Nó 'HUD' (CanvasLayer) não encontrado como irmão do BattleManager!")
+		return
+	if not player_scene:
+		push_error("A cena do jogador (Player Scene) não foi definida no BattleManager!")
+		return
+
+	# Instancia os jogadores e os adiciona ao NÓ CORRETO (World)
+	player1_node = player_scene.instantiate()
+	player1_node.name = "Player1"
+	world_node.add_child(player1_node) # MUDANÇA CRÍTICA
+	
+	player2_node = player_scene.instantiate()
+	player2_node.name = "Player2"
+	world_node.add_child(player2_node) # MUDANÇA CRÍTICA
+
+	# O resto da função continua exatamente o mesmo
 	battle_state = BattleState.new()
 	turn_resolver = TurnResolver.new()
 	
@@ -33,26 +64,28 @@ func _ready():
 	player1_node.set_state(battle_state.player_1_state)
 	player2_node.set_state(battle_state.player_2_state)
 	
+	player1_node.update_visuals(false)
+	player2_node.update_visuals(false)
+	
 	_setup_player_uis()
 	
 	start_turn_sequence()
-
 func _setup_player_uis():
-	# CORREÇÃO REAL APLICADA AQUI:
-	# O método correto é .instantiate()
+	# Instancia a UI do Jogador 1
 	player1_ui = PlayerUI.instantiate()
 	player1_ui.player_id = 1
 	player1_ui.name = "Player1_UI"
+	hud_layer.add_child(player1_ui) # Adiciona como filho do CanvasLayer
 	player1_ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	hud_layer.add_child(player1_ui)
-	
-	# CORREÇÃO REAL APLICADA AQUI:
+
+	# Instancia a UI do Jogador 2
 	player2_ui = PlayerUI.instantiate()
 	player2_ui.player_id = 2
 	player2_ui.name = "Player2_UI"
+	hud_layer.add_child(player2_ui) # Adiciona como filho do CanvasLayer
 	player2_ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	hud_layer.add_child(player2_ui)
 
+	# Conecta os sinais de submissão do turno
 	player1_ui.turn_submitted.connect(_on_turn_submitted)
 	player2_ui.turn_submitted.connect(_on_turn_submitted)
 
@@ -62,12 +95,14 @@ func start_turn_sequence():
 	
 	_update_visuals()
 	
-	# Precisamos adicionar uma função de reset na PlayerUI para isso funcionar perfeitamente
-	# Por enquanto, apenas mostramos.
-	player1_ui.show()
-	player2_ui.show()
+	
+		# Reseta as UIs para o novo turno
+	player1_ui.reset_for_new_turn()
+	player2_ui.reset_for_new_turn()
+	
 	print("\n--- TURNO %d: ESPERANDO INPUT DOS JOGADORES ---" % (battle_state.turn_count + 1))
-
+	print("P1 Base: %s | P2 Base: %s" % [Constants.Base.keys()[battle_state.player_1_state.current_base], Constants.Base.keys()[battle_state.player_2_state.current_base]])
+	
 func _on_turn_submitted(submission: TurnSubmission):
 	if submission.player_id == 1:
 		p1_submission = submission
@@ -84,7 +119,11 @@ func resolve_current_turn():
 	var results = turn_resolver.resolve_turn(battle_state, p1_submission, p2_submission)
 	self.battle_state = results["new_state"]
 	
-	var timer = get_tree().create_timer(1.5)
+	print("--- LOG DO TURNO ---")
+	for event in results["event_log"]:
+		print(event)
+	
+	var timer = get_tree().create_timer(0.5)
 	await timer.timeout
 	
 	start_turn_sequence()
@@ -92,4 +131,11 @@ func resolve_current_turn():
 func _update_visuals():
 	player1_node.update_visuals(true)
 	player2_node.update_visuals(true)
+	advantage_bar.value = battle_state.advantage_level
+		# Diz para cada UI se atualizar com os dados mais recentes do battle_state
+	if player1_ui:
+		player1_ui.update_display(battle_state.player_1_state)
+	if player2_ui:
+		player2_ui.update_display(battle_state.player_2_state)
+
 	advantage_bar.value = battle_state.advantage_level

@@ -60,3 +60,25 @@ func _on_confirm_button_pressed():
 		emit_signal("turn_submitted", submission)
 		# Esconde a UI após a submissão para evitar cliques duplos.
 		self.hide()
+		
+func update_display(player_state: PlayerState):
+	if not player_state:
+		return
+
+	# Atualiza o texto de vida e vigor
+	health_value_label.text = "Vida: %d" % player_state.health
+	stamina_value_label.text = "Vigor: %.1f" % player_state.stamina
+	
+	# Atualiza a exibição da base atual, convertendo o enum para texto
+	var base_name = Constants.Base.keys()[player_state.current_base]
+	# Podemos adicionar aqui um label para a Base no futuro, por enquanto vamos usar o de ações
+	selected_actions_label.text = "Base: %s" % base_name
+
+func reset_for_new_turn():
+	selected_actions.clear()
+	confirm_button.disabled = true
+	# Habilita os botões de ação novamente
+	for button in action_buttons_container.get_children():
+		button.disabled = false
+	_update_selected_actions_display()
+	self.show()

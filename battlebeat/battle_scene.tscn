@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://cv70t8ne1tjhk"]
 
-[ext_resource type="Script" uid="uid://cy1iuqs4oui63" path="res://scripts/Player.gd" id="1_fw8re"]
 [ext_resource type="Script" uid="uid://du6mikoxqej8c" path="res://scripts/battle_manager.gd" id="1_r5l0u"]
+[ext_resource type="PackedScene" uid="uid://8trwhje12gaj" path="res://player.tscn" id="2_r5l0u"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r5l0u"]
 bg_color = Color(0.722137, 0, 0.224683, 1)
@@ -24,25 +24,10 @@ min_value = -5.0
 max_value = 5.0
 show_percentage = false
 
-[node name="BattleManager" type="Node2D" parent="."]
+[node name="BattleManager" type="Node2D" parent="." node_paths=PackedStringArray("hud_layer", "world_node")]
 script = ExtResource("1_r5l0u")
+hud_layer = NodePath("../HUD")
+world_node = NodePath("../World")
+player_scene = ExtResource("2_r5l0u")
 
-[node name="Player1" type="Node2D" parent="."]
-position = Vector2(300, 400)
-script = ExtResource("1_fw8re")
-
-[node name="ColorRect" type="ColorRect" parent="Player1"]
-offset_left = -50.0
-offset_top = -200.0
-offset_right = 50.0
-color = Color(0.0980392, 1, 1, 1)
-
-[node name="Player2" type="Node2D" parent="."]
-position = Vector2(700, 400)
-script = ExtResource("1_fw8re")
-
-[node name="ColorRect" type="ColorRect" parent="Player2"]
-offset_left = -50.0
-offset_top = -200.0
-offset_right = 50.0
-color = Color(1, 0.0745098, 0.0431373, 1)
+[node name="World" type="Node2D" parent="."]

@@ -32,32 +32,20 @@ func update_visuals(animated: bool = true):
 	if not player_state:
 		return
 		
-	# 1. Atualizar Posição
+	# 1. Calcular a posição alvo
 	var target_x = player_state.position * GRID_CELL_WIDTH
-	
+	var target_y = 300 # Um valor fixo para o centro vertical da tela. Ajuste se necessário.
+
+	# 2. Aplicar a posição
 	if animated:
 		var tween = create_tween()
+		tween.set_parallel(true) # Permite animar X e Y ao mesmo tempo se precisarmos no futuro
 		tween.set_trans(Tween.TRANS_QUINT)
 		tween.set_ease(Tween.EASE_OUT)
 		tween.tween_property(self, "position:x", target_x, 0.3)
+		# Se a posição Y mudar, podemos animá-la também
+		# tween.tween_property(self, "position:y", target_y, 0.3)
 	else:
+		# Define a posição X e Y
 		position.x = target_x
-
-	# 2. Atualizar Aparência (Lógica de Cor Corrigida)
-	var health_percent = float(player_state.health) / float(player_state.max_health)
-	
-	# Definimos uma cor base para o jogador (ex: azul para P1, vermelho para P2).
-	var base_color = Color.CORNFLOWER_BLUE if player_state.id == 1 else Color.INDIAN_RED
-	
-	# O peso da interpolação é o percentual de dano sofrido.
-	# Quando a vida é 100 (health_percent=1.0), o peso é 0.0 (cor base).
-	# Quando a vida é 0 (health_percent=0.0), o peso é 1.0 (cor de dano).
-	var damage_weight = 1.0 - health_percent
-	
-	var visual_node = find_child("ColorRect")
-	if visual_node:
-		# Interpolamos da cor base para uma cor de dano (vermelho escuro).
-		visual_node.color = base_color.lerp(Color.DARK_RED, damage_weight)
-	else:
-		print("ERRO CRÍTICO: Nó 'ColorRect' não encontrado dentro de update_visuals() para o player %d" % player_state.id)
-		
+		position.y = target_y
