@@ -11,14 +11,18 @@ const Action = preload("res://scripts/Resources/Action.gd")
 
 # A única função pública. Recebe todo o contexto necessário.
 # Por enquanto, algumas partes estão simplificadas. Vamos completá-las depois.
-func calculate(action: Action, player_state: PlayerState, opponent_base: Constants.Base, advantage: float, strategy: BaseStrategy) -> int:
+func calculate(action: Action, player_state: PlayerState, opponent_base: Constants.Base, advantage: float, strategy: BaseStrategy, beat_number: int) -> int:
 	var base_hierarchy_bonus = _get_base_hierarchy_bonus(player_state.current_base, opponent_base)
 	var specific_base_bonus = strategy.get_priority_bonus(action, player_state)
 	var action_priority = _get_base_action_priority(action)
 	var advantage_priority_bonus = roundi(advantage * 4.0)
-	
-	return base_hierarchy_bonus + specific_base_bonus + action_priority + advantage_priority_bonus
 
+	# NOVO: Lógica para o bônus de Abertura "Movimento Prioritário"
+	var opening_bonus = 0
+	if beat_number == 1 and action.type in [Action.ActionType.MOVE_LEFT, Action.ActionType.MOVE_RIGHT]:
+		opening_bonus = 5 # REQ-PF-01, REQ-SP-01
+	
+	return base_hierarchy_bonus + specific_base_bonus + action_priority + advantage_priority_bonus + opening_bonus
 # --- Funções Auxiliares Privadas (só são chamadas por esta classe) ---
 
 # Calcula o bônus massivo da hierarquia de Bases (Pedra-Papel-Tesoura).

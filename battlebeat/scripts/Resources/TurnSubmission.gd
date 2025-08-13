@@ -27,6 +27,6 @@ const Action = preload("res://scripts/Resources/Action.gd")
 # Um construtor, assim como no Action.gd, para criar uma submissão
 # de forma fácil e limpa com uma única linha de código.
 func _init(p_id: int = 0, p_actions: Array[Action] = [], p_finta: bool = false):
-	player_id = p_id
-	actions = p_actions
-	finta_activated = p_finta
+	self.player_id = p_id
+	self.actions = p_actions
+	self.finta_activated = p_finta # Esta linha é a mais importante.

@@ -10,6 +10,8 @@ const TurnSubmission = preload("res://scripts/Resources/TurnSubmission.gd")
 @onready var selected_actions_label: Label = find_child("SelectedActionsLabel")
 @onready var confirm_button: Button = find_child("ConfirmButton")
 @onready var action_buttons_container = find_child("AttackButton").get_parent()
+@onready var finta_check_box: CheckBox = find_child("FintaCheckBox")
+
 
 var player_id: int
 var selected_actions: Array[Action] = []
@@ -56,12 +58,13 @@ func _on_move_right_button_pressed():
 
 func _on_confirm_button_pressed():
 	if selected_actions.size() == MAX_ACTIONS:
-		var submission = TurnSubmission.new(player_id, selected_actions, false) # Finta é sempre false por enquanto
+		# MUDANÇA AQUI: Capturamos o estado do CheckBox
+		var finta_is_active = finta_check_box.button_pressed
+		var submission = TurnSubmission.new(player_id, selected_actions, finta_is_active) 
 		emit_signal("turn_submitted", submission)
-		# Esconde a UI após a submissão para evitar cliques duplos.
 		self.hide()
 		
-func update_display(player_state: PlayerState):
+func update_display(player_state: PlayerState, advantage_level: float):
 	if not player_state:
 		return
 
@@ -73,6 +76,11 @@ func update_display(player_state: PlayerState):
 	var base_name = Constants.Base.keys()[player_state.current_base]
 	# Podemos adicionar aqui um label para a Base no futuro, por enquanto vamos usar o de ações
 	selected_actions_label.text = "Base: %s" % base_name
+	
+	var can_use_finta = (player_id == 1 and advantage_level > 0) or (player_id == 2 and advantage_level < 0)
+	finta_check_box.disabled = not can_use_finta
+	if not can_use_finta:
+		finta_check_box.button_pressed = false # Desmarca se não puder usar
 
 func reset_for_new_turn():
 	selected_actions.clear()
@@ -81,4 +89,5 @@ func reset_for_new_turn():
 	for button in action_buttons_container.get_children():
 		button.disabled = false
 	_update_selected_actions_display()
+	finta_check_box.button_pressed = false
 	self.show()

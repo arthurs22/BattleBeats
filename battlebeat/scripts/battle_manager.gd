@@ -70,25 +70,48 @@ func _ready():
 	_setup_player_uis()
 	
 	start_turn_sequence()
+
+
 func _setup_player_uis():
-	# Instancia a UI do Jogador 1
+	# --- Constante para a margem ---
+	var margin = 20.0
+
+	# --- Jogador 1 ---
 	player1_ui = PlayerUI.instantiate()
 	player1_ui.player_id = 1
 	player1_ui.name = "Player1_UI"
-	hud_layer.add_child(player1_ui) # Adiciona como filho do CanvasLayer
-	player1_ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-
-	# Instancia a UI do Jogador 2
+	hud_layer.add_child(player1_ui)
+	
+	# MUDANÇA AQUI: Posicionamento manual com margens
+	player1_ui.set_anchor(SIDE_LEFT, 0.0)  # Âncora esquerda em 0% da tela
+	player1_ui.set_anchor(SIDE_TOP, 0.0)   # Âncora superior em 0% da tela
+	player1_ui.set_anchor(SIDE_RIGHT, 0.0) # Âncora direita em 0% da tela
+	player1_ui.set_anchor(SIDE_BOTTOM, 0.0)# Âncora inferior em 0% da tela
+	player1_ui.set_offset(SIDE_LEFT, margin) # Offset esquerdo = margem
+	player1_ui.set_offset(SIDE_TOP, margin)  # Offset superior = margem
+	
+	# --- Jogador 2 ---
 	player2_ui = PlayerUI.instantiate()
 	player2_ui.player_id = 2
 	player2_ui.name = "Player2_UI"
-	hud_layer.add_child(player2_ui) # Adiciona como filho do CanvasLayer
-	player2_ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	hud_layer.add_child(player2_ui)
 
-	# Conecta os sinais de submissão do turno
+	# MUDANÇA AQUI: Posicionamento manual com margens
+	player2_ui.set_anchor(SIDE_LEFT, 1.0)   # Âncora esquerda em 100% da tela
+	player2_ui.set_anchor(SIDE_TOP, 0.0)    # Âncora superior em 0% da tela
+	player2_ui.set_anchor(SIDE_RIGHT, 1.0)  # Âncora direita em 100% da tela
+	player2_ui.set_anchor(SIDE_BOTTOM, 0.0) # Âncora inferior em 0% da tela
+	
+	# Para alinhar à direita, o offset esquerdo precisa ser negativo
+	# (o tamanho do próprio elemento) menos a margem.
+	var p2_width = player2_ui.get_custom_minimum_size().x
+	player2_ui.set_offset(SIDE_LEFT, -p2_width - margin)
+	player2_ui.set_offset(SIDE_TOP, margin)
+
+	# --- Sinais ---
 	player1_ui.turn_submitted.connect(_on_turn_submitted)
 	player2_ui.turn_submitted.connect(_on_turn_submitted)
-
+	
 func start_turn_sequence():
 	p1_submission = null
 	p2_submission = null
@@ -134,8 +157,10 @@ func _update_visuals():
 	advantage_bar.value = battle_state.advantage_level
 		# Diz para cada UI se atualizar com os dados mais recentes do battle_state
 	if player1_ui:
-		player1_ui.update_display(battle_state.player_1_state)
+		# MUDANÇA AQUI
+		player1_ui.update_display(battle_state.player_1_state, battle_state.advantage_level)
 	if player2_ui:
-		player2_ui.update_display(battle_state.player_2_state)
+		# MUDANÇA AQUI
+		player2_ui.update_display(battle_state.player_2_state, battle_state.advantage_level)
 
 	advantage_bar.value = battle_state.advantage_level

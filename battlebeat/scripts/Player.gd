@@ -34,18 +34,18 @@ func update_visuals(animated: bool = true):
 		
 	# 1. Calcular a posição alvo
 	var target_x = player_state.position * GRID_CELL_WIDTH
-	var target_y = 300 # Um valor fixo para o centro vertical da tela. Ajuste se necessário.
+	
+	# MUDANÇA AQUI: Obtém o centro vertical da tela dinamicamente
+	var viewport_height = get_viewport_rect().size.y
+	var target_y = viewport_height / 2
 
 	# 2. Aplicar a posição
 	if animated:
 		var tween = create_tween()
-		tween.set_parallel(true) # Permite animar X e Y ao mesmo tempo se precisarmos no futuro
+		tween.set_parallel(true)
 		tween.set_trans(Tween.TRANS_QUINT)
 		tween.set_ease(Tween.EASE_OUT)
 		tween.tween_property(self, "position:x", target_x, 0.3)
-		# Se a posição Y mudar, podemos animá-la também
-		# tween.tween_property(self, "position:y", target_y, 0.3)
 	else:
-		# Define a posição X e Y
 		position.x = target_x
 		position.y = target_y
