@@ -76,11 +76,6 @@ func update_display(player_state: PlayerState, advantage_level: float):
 	var base_name = Constants.Base.keys()[player_state.current_base]
 	# Podemos adicionar aqui um label para a Base no futuro, por enquanto vamos usar o de ações
 	selected_actions_label.text = "Base: %s" % base_name
-	
-	var can_use_finta = (player_id == 1 and advantage_level > 0) or (player_id == 2 and advantage_level < 0)
-	finta_check_box.disabled = not can_use_finta
-	if not can_use_finta:
-		finta_check_box.button_pressed = false # Desmarca se não puder usar
 
 func reset_for_new_turn():
 	selected_actions.clear()

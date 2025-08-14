@@ -154,13 +154,11 @@ func resolve_current_turn():
 func _update_visuals():
 	player1_node.update_visuals(true)
 	player2_node.update_visuals(true)
-	advantage_bar.value = battle_state.advantage_level
-		# Diz para cada UI se atualizar com os dados mais recentes do battle_state
+	
 	if player1_ui:
-		# MUDANÇA AQUI
-		player1_ui.update_display(battle_state.player_1_state, battle_state.advantage_level)
+		# MUDANÇA AQUI: Não passamos mais a vantagem.
+		player1_ui.update_display(battle_state.player_1_state, 0.0) # O segundo argumento é ignorado.
 	if player2_ui:
-		# MUDANÇA AQUI
-		player2_ui.update_display(battle_state.player_2_state, battle_state.advantage_level)
+		player2_ui.update_display(battle_state.player_2_state, 0.0)
 
 	advantage_bar.value = battle_state.advantage_level

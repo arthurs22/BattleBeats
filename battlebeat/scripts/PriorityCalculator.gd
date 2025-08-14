@@ -19,8 +19,11 @@ func calculate(action: Action, player_state: PlayerState, opponent_base: Constan
 
 	# NOVO: Lógica para o bônus de Abertura "Movimento Prioritário"
 	var opening_bonus = 0
-	if beat_number == 1 and action.type in [Action.ActionType.MOVE_LEFT, Action.ActionType.MOVE_RIGHT]:
-		opening_bonus = 5 # REQ-PF-01, REQ-SP-01
+	if beat_number == 1:
+		if action.type in [Action.ActionType.MOVE_LEFT, Action.ActionType.MOVE_RIGHT]:
+			opening_bonus = 5
+		elif action.type == Action.ActionType.ATTACK:
+			opening_bonus = 5
 	
 	return base_hierarchy_bonus + specific_base_bonus + action_priority + advantage_priority_bonus + opening_bonus
 # --- Funções Auxiliares Privadas (só são chamadas por esta classe) ---
@@ -42,7 +45,7 @@ func _get_base_action_priority(action: Action) -> int:
 		Action.ActionType.DEFEND:
 			return 30
 		Action.ActionType.ATTACK:
-			return 20
+			return 25
 		Action.ActionType.MOVE_LEFT, Action.ActionType.MOVE_RIGHT:
 			return 20
 	
