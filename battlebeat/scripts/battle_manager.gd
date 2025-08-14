@@ -23,7 +23,7 @@ var player2_node: Node2D
 
 
 @onready var advantage_bar = hud_layer.find_child("AdvantageBar")
-
+@onready var feedback_label: Label = hud_layer.find_child("FeedbackLabel")
 # --- Variáveis para o fluxo do turno ---
 var player1_ui: Control
 var player2_ui: Control
@@ -139,18 +139,47 @@ func _on_turn_submitted(submission: TurnSubmission):
 		resolve_current_turn()
 
 func resolve_current_turn():
+	player1_ui.hide()
+	player2_ui.hide()
+	feedback_label.hide()
+	
 	var results = turn_resolver.resolve_turn(battle_state, p1_submission, p2_submission)
+	var event_log_for_debug = results["event_log"]
+	var feedback_log = results["feedback_log"] # PEGAMOS NOSSA NOVA LISTA
+	
+	print("Event Log do Turno (Lógica): ", event_log_for_debug)
+	
+	await _play_event_sequence(feedback_log) # PASSAMOS A LISTA DE FEEDBACK
+	
 	self.battle_state = results["new_state"]
 	
-	print("--- LOG DO TURNO ---")
-	for event in results["event_log"]:
-		print(event)
-	
-	var timer = get_tree().create_timer(0.5)
-	await timer.timeout
+	await get_tree().create_timer(1.0).timeout
 	
 	start_turn_sequence()
+	
+func _play_event_sequence(feedback_log: Array): # Agora recebe feedback_log
+	for event in feedback_log: # Itera sobre os objetos de FeedbackEvent
+		var message = event.get_message() # Chama a função que sabemos que existe
+		
+		if not message.is_empty():
+			feedback_label.text = message
+			feedback_label.show()
+			
+			await get_tree().create_timer(event.wait_time).timeout
+			feedback_label.hide()
 
+	print("Sequência de feedback concluída.")
+
+
+func _get_feedback_message_for_event(event: Dictionary) -> String:
+	# Placeholder para o Passo 2. O Passo 3 vai dar vida a isto.
+	match event.type:
+		"turn_start", "beat_end", "maintenance_start", "maintenance_end", "base_changed", "stamina_change", "pushback", "dodge_success", "pressure_bonus_activated", "counter_stance_activated":
+			return "" # Ignoramos eventos "silenciosos" ou puramente mecânicos por enquanto.
+		_:
+			# Retornamos uma versão legível do nome do evento.
+			var event_name = event.type.replace("_", " ").capitalize()
+			return event_name
 func _update_visuals():
 	player1_node.update_visuals(true)
 	player2_node.update_visuals(true)
