@@ -25,6 +25,7 @@ const PriorityClashEvent = preload("res://scripts/FeedbackEvents/PriorityClashEv
 const DamageDealtEvent = preload("res://scripts/FeedbackEvents/DamageDealtEvent.gd")
 const AttackBlockedEvent = preload("res://scripts/FeedbackEvents/AttackBlockedEvent.gd")
 const AttackWhiffEvent = preload("res://scripts/FeedbackEvents/AttackWhiffEvent.gd")
+const MoveFeedbackEvent = preload("res://scripts/FeedbackEvents/MoveFeedbackEvent.gd")
 
 
 var _priority_calculator: PriorityCalculator
@@ -92,7 +93,6 @@ func resolve_turn(current_state: BattleState, p1_submission: TurnSubmission, p2_
 	return {"new_state": new_state, "event_log": event_log, "feedback_log": feedback_log}
 
 # --- FUNÇÕES AUXILIARES DE EXECUÇÃO ---
-
 func _execute_winner_action(winner_id: int, winner_action: Action, loser_action: Action, winner_prev_action: Action, loser_prev_action: Action, state: BattleState, event_log: Array, feedback_log: Array, beat_number: int):
 	event_log.append({"type": "priority_win", "winner_id": winner_id, "beat": beat_number})
 	feedback_log.append(PriorityWinEvent.new(winner_id))
@@ -107,12 +107,11 @@ func _execute_winner_action(winner_id: int, winner_action: Action, loser_action:
 		Action.ActionType.ATTACK:
 			_apply_attack(winner_id, loser_action, loser_prev_action, state, event_log, feedback_log, beat_number)
 		Action.ActionType.MOVE_LEFT:
-			_apply_move(winner_id, -1, state, event_log)
+			_apply_move(winner_id, -1, state, event_log, feedback_log) # A correção está aqui
 		Action.ActionType.MOVE_RIGHT:
-			_apply_move(winner_id, 1, state, event_log)
+			_apply_move(winner_id, 1, state, event_log, feedback_log) # E aqui
 		Action.ActionType.DEFEND:
 			_apply_defend(winner_id, loser_action, state, event_log, feedback_log, beat_number)
-
 func _execute_solo_action(player_id: int, action: Action, state: BattleState, event_log: Array, feedback_log: Array, beat_number: int):
 	var player_state = state.player_1_state if player_id == 1 else state.player_2_state
 	var opponent_state = state.player_2_state if player_id == 1 else state.player_1_state
@@ -121,9 +120,9 @@ func _execute_solo_action(player_id: int, action: Action, state: BattleState, ev
 	
 	match action.type:
 		Action.ActionType.MOVE_LEFT:
-			_apply_move(player_id, -1, state, event_log)
+			_apply_move(player_id, -1, state, event_log, feedback_log)
 		Action.ActionType.MOVE_RIGHT:
-			_apply_move(player_id, 1, state, event_log)
+			_apply_move(player_id, 1, state, event_log, feedback_log)
 		Action.ActionType.ATTACK:
 			event_log.append({"type": "attack_whiff", "attacker_id": player_id, "reason": "out_of_range"})
 			feedback_log.append(AttackWhiffEvent.new(player_id))
@@ -136,7 +135,7 @@ func _execute_solo_action(player_id: int, action: Action, state: BattleState, ev
 
 # --- FUNÇÕES DE APLICAÇÃO DE EFEITO ---
 
-func _apply_move(player_id: int, direction: int, state: BattleState, event_log: Array):
+func _apply_move(player_id: int, direction: int, state: BattleState, event_log: Array, feedback_log: Array):
 	var player_state = state.player_1_state if player_id == 1 else state.player_2_state
 	var opponent_state = state.player_2_state if player_id == 1 else state.player_1_state
 	var strategy = _get_strategy_for_base(player_state.current_base)
@@ -150,6 +149,7 @@ func _apply_move(player_id: int, direction: int, state: BattleState, event_log: 
 	
 	if target_pos == opponent_state.position:
 		event_log.append({"type": "move_blocked", "player_id": player_id, "target_pos": target_pos})
+		feedback_log.append(MoveFeedbackEvent.new(player_id, player_state.position)) # LINHA ADICIONADA
 		return
 		
 	player_state.position = clamp(target_pos, 1, state.grid_size)

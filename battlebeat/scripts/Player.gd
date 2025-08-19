@@ -1,51 +1,32 @@
 # Player.gd
 # Controla a representação visual e comportamental de um jogador na cena.
-# Ele lê os dados do seu PlayerState e atualiza a si mesmo.
 class_name Player
 extends Node2D
-
-# Largura em pixels de cada célula do nosso grid de 7 posições.
-# Você pode ajustar este valor para fazer o campo de batalha maior ou menor.
-const GRID_CELL_WIDTH = 150
 
 # A "fonte da verdade" para este jogador. Será fornecido pelo BattleManager.
 var player_state: PlayerState
 
-# Referência ao nosso nó visual para fácil acesso.
-#@onready var visual_representation: ColorRect = find_child("ColorRect")
-
-
-#func _ready():
-	## Adicionamos uma verificação de segurança. Se o ColorRect não foi encontrado,
-	## o jogo irá travar com uma mensagem de erro clara.
-	#if visual_representation == null:
-		#assert(false, "Nó filho 'ColorRect' não encontrado no Player. Verifique a estrutura da cena e o nome do nó.")
 # Função de configuração inicial, chamada uma vez pelo BattleManager.
-# Ela recebe o objeto de dados que este nó deve representar.
 func set_state(initial_state: PlayerState):
 	self.player_state = initial_state
 	print("Player %d state object assigned." % player_state.id)
 	
-# A função principal que sincroniza o visual com os dados.
-# O parâmetro 'animated' nos permite escolher se o movimento será instantâneo ou suave.
-func update_visuals(animated: bool = true):
+# A nova função principal que atualiza a posição do fantoche.
+# Ela recebe a posição X do grid e anima a movimentação até lá.
+func update_display(grid_x_position: int, world_y_position: float, animated: bool, grid_cell_width: float):
 	if not player_state:
 		return
 		
-	# 1. Calcular a posição alvo
-	var target_x = player_state.position * GRID_CELL_WIDTH
-	
-	# MUDANÇA AQUI: Obtém o centro vertical da tela dinamicamente
-	var viewport_height = get_viewport_rect().size.y
-	var target_y = viewport_height / 2
+	# 1. Calcular a posição X alvo no mundo.
+	var target_x = grid_x_position * grid_cell_width # Usa o parâmetro em vez da constante
 
-	# 2. Aplicar a posição
+	# 2. Aplicar a posição.
 	if animated:
 		var tween = create_tween()
 		tween.set_parallel(true)
 		tween.set_trans(Tween.TRANS_QUINT)
 		tween.set_ease(Tween.EASE_OUT)
-		tween.tween_property(self, "position:x", target_x, 0.3)
+		tween.tween_property(self, "position", Vector2(target_x, world_y_position), 0.4)
+		await tween.finished 
 	else:
-		position.x = target_x
-		position.y = target_y
+		self.position = Vector2(target_x, world_y_position)

@@ -5,12 +5,15 @@ const TurnSubmission = preload("res://scripts/Resources/TurnSubmission.gd")
 const Action = preload("res://scripts/Resources/Action.gd")
 const TurnResolver = preload("res://scripts/TurnResolver.gd")
 const PlayerUI = preload("res://player_ui.tscn") # Carregamos a cena da UI
+const MoveFeedbackEvent = preload("res://scripts/FeedbackEvents/MoveFeedbackEvent.gd") 
 
 
 
 # --- Variáveis de Estado ---
 var battle_state: BattleState
 var turn_resolver: TurnResolver
+var player_state: PlayerState
+
 
 @export var hud_layer: CanvasLayer
 @export var world_node: Node2D
@@ -24,6 +27,9 @@ var player2_node: Node2D
 
 @onready var advantage_bar = hud_layer.find_child("AdvantageBar")
 @onready var feedback_label: Label = hud_layer.find_child("FeedbackLabel")
+
+
+const GRID_CELL_WIDTH = 150
 # --- Variáveis para o fluxo do turno ---
 var player1_ui: Control
 var player2_ui: Control
@@ -64,8 +70,12 @@ func _ready():
 	player1_node.set_state(battle_state.player_1_state)
 	player2_node.set_state(battle_state.player_2_state)
 	
-	player1_node.update_visuals(false)
-	player2_node.update_visuals(false)
+	var viewport_height = get_viewport_rect().size.y
+	var y_pos = viewport_height / 2
+	
+	player1_node.update_display(battle_state.player_1_state.position, y_pos, false, GRID_CELL_WIDTH)
+	player2_node.update_display(battle_state.player_2_state.position, y_pos, false, GRID_CELL_WIDTH)
+	# --- FIM DA CORREÇÃO ---
 	
 	_setup_player_uis()
 	
@@ -116,16 +126,32 @@ func start_turn_sequence():
 	p1_submission = null
 	p2_submission = null
 	
-	_update_visuals()
+	# --- INÍCIO DA CORREÇÃO ---
+	# Usamos a nova função para posicionar os jogadores instantaneamente.
+	var viewport_height = get_viewport_rect().size.y
+	var y_pos = viewport_height / 2
 	
+	if player1_node and battle_state.player_1_state:
+		player1_node.update_display(battle_state.player_1_state.position, y_pos, false, GRID_CELL_WIDTH)
+	if player2_node and battle_state.player_2_state:
+		player2_node.update_display(battle_state.player_2_state.position, y_pos, false, GRID_CELL_WIDTH)
+	# --- FIM DA CORREÇÃO ---
 	
-		# Reseta as UIs para o novo turno
+	# Atualiza a UI (barras de vida, etc.)
+	if player1_ui:
+		player1_ui.update_display(battle_state.player_1_state, battle_state.advantage_level)
+	if player2_ui:
+		player2_ui.update_display(battle_state.player_2_state, -battle_state.advantage_level)
+
+	if advantage_bar:
+		advantage_bar.value = battle_state.advantage_level
+
+	# Reseta as UIs de seleção de ação para o novo turno
 	player1_ui.reset_for_new_turn()
 	player2_ui.reset_for_new_turn()
 	
 	print("\n--- TURNO %d: ESPERANDO INPUT DOS JOGADORES ---" % (battle_state.turn_count + 1))
 	print("P1 Base: %s | P2 Base: %s" % [Constants.Base.keys()[battle_state.player_1_state.current_base], Constants.Base.keys()[battle_state.player_2_state.current_base]])
-	
 func _on_turn_submitted(submission: TurnSubmission):
 	if submission.player_id == 1:
 		p1_submission = submission
@@ -157,16 +183,27 @@ func resolve_current_turn():
 	
 	start_turn_sequence()
 	
-func _play_event_sequence(feedback_log: Array): # Agora recebe feedback_log
-	for event in feedback_log: # Itera sobre os objetos de FeedbackEvent
-		var message = event.get_message() # Chama a função que sabemos que existe
-		
+func _play_event_sequence(feedback_log: Array):
+	for event in feedback_log:
+		# Lógica de exibição da mensagem (continua igual)
+		var message = event.get_message()
 		if not message.is_empty():
 			feedback_label.text = message
 			feedback_label.show()
+
+		# --- NOSSA NOVA LÓGICA DE COREOGRAFIA ---
+		if event is MoveFeedbackEvent:
+			var viewport_height = get_viewport_rect().size.y
+			var y_pos = viewport_height / 2
 			
+			var node_to_move = player1_node if event.player_id == 1 else player2_node
+			# Chamamos a animação e ESPERAMOS ela terminar
+			await node_to_move.update_display(event.new_grid_pos, y_pos, true, GRID_CELL_WIDTH)
+		else:
+			# Se não for um evento de movimento, apenas esperamos o tempo do evento.
 			await get_tree().create_timer(event.wait_time).timeout
-			feedback_label.hide()
+
+		feedback_label.hide() # Esconde o texto depois da ação ou da pausa
 
 	print("Sequência de feedback concluída.")
 
@@ -180,14 +217,21 @@ func _get_feedback_message_for_event(event: Dictionary) -> String:
 			# Retornamos uma versão legível do nome do evento.
 			var event_name = event.type.replace("_", " ").capitalize()
 			return event_name
+			
 func _update_visuals():
-	player1_node.update_visuals(true)
-	player2_node.update_visuals(true)
+	var viewport_height = get_viewport_rect().size.y
+	var y_pos = viewport_height / 2
+	
+	if player1_node and battle_state.player_1_state:
+		player1_node.update_display(battle_state.player_1_state.position, y_pos, false, GRID_CELL_WIDTH)
+	if player2_node and battle_state.player_2_state:
+		player2_node.update_display(battle_state.player_2_state.position, y_pos, false, GRID_CELL_WIDTH)
 	
 	if player1_ui:
-		# MUDANÇA AQUI: Não passamos mais a vantagem.
-		player1_ui.update_display(battle_state.player_1_state, 0.0) # O segundo argumento é ignorado.
+		player1_ui.update_display(battle_state.player_1_state, battle_state.advantage_level)
 	if player2_ui:
-		player2_ui.update_display(battle_state.player_2_state, 0.0)
+		player2_ui.update_display(battle_state.player_2_state, -battle_state.advantage_level)
 
-	advantage_bar.value = battle_state.advantage_level
+	if advantage_bar:
+		advantage_bar.value = battle_state.advantage_level
+	
